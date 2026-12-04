@@ -26,6 +26,7 @@
                     "type": "object",
                     "properties": {
                         "applicationKey": {
+                            "description": "Selects an application preset: its `resourceTags` and `variables` apply where this run passes\nnone of its own. Without it, no application's tags or variables apply. An unknown key throws.",
                             "type": "string",
                             "title": "applicationKey"
                         },
@@ -37,6 +38,7 @@
                             "title": "environmentKeys"
                         },
                         "resourceTags": {
+                            "description": "Load only the resources whose `tags` match. Entries are OR'd; an entry that is itself an array\nis an AND group (`['critical', ['eu', 'live']]` = tagged `critical`, or tagged both `eu` and\n`live`). While a filter is on, resources without tags are skipped.\n\nLeaving the key out (or `undefined`) and `[]` both mean no tag filter: every resource loads.\nThe difference is the application preset: without the key the application's `resourceTags`\napply; any value passed here, `[]` included, replaces them (no merge), so\n`{ applicationKey, resourceTags: [] }` loads every resource.",
                             "type": "array",
                             "items": {
                                 "anyOf": [

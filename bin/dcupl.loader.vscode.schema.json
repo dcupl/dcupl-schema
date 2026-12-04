@@ -80,6 +80,7 @@
                         "title": "variables"
                     },
                     "headers": {
+                        "description": "HTTP headers sent with resource requests. Only resources that have `tags` get headers: a header without\n`tags` goes to every tagged resource, a header with `tags` to the tagged resources that share one of them.\nA resource without `tags` gets no environment headers, not even untagged ones (unlike `queryParams`).\nThis is on purpose: in a browser a header such as `Authorization` or a custom `X-…` header makes the request\npreflighted (CORS), and the dcupl CDN (cdn.dcupl.com) answers that preflight with 400, so untagged CDN files\nwould fail to load. A tagged CDN resource that receives such a header fails in a browser the same way.",
                         "type": "array",
                         "items": {
                             "defaultSnippets": [
@@ -108,6 +109,7 @@
                                     "title": "value"
                                 },
                                 "tags": {
+                                    "description": "Without `tags` the header goes to every resource that has tags; with `tags`, to the resources that share one.\nResources without `tags` never get environment headers (see `Environment.headers`).",
                                     "type": "array",
                                     "items": {
                                         "type": "string"
@@ -135,6 +137,7 @@
                         "title": "headers"
                     },
                     "queryParams": {
+                        "description": "Query parameters appended to resource URLs. A parameter without `tags` goes to every resource, tagged or\nnot; a parameter with `tags` to the resources that share one of them.",
                         "type": "array",
                         "items": {
                             "defaultSnippets": [
@@ -226,6 +229,7 @@
                         "title": "description"
                     },
                     "resourceTags": {
+                        "description": "The resource tags this application loads, used when a run names this application's `key` as\n`applicationKey` and passes no `resourceTags` of its own. Same matching as\n`ProcessOptions.resourceTags`.\n\nLeaving the key out and `[]` mean the same: no tag filter, the application loads every resource,\nuntagged ones included.",
                         "type": "array",
                         "items": {
                             "anyOf": [
