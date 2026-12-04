@@ -1033,9 +1033,11 @@
         "PropertyType": {
             "title": "PropertyType",
             "enum": [
+                "Array<any>",
                 "Array<date>",
                 "Array<float>",
                 "Array<int>",
+                "Array<json>",
                 "Array<string>",
                 "any",
                 "boolean",
@@ -2934,6 +2936,11 @@
                     },
                     "additionalProperties": false,
                     "title": "quality"
+                },
+                "separator": {
+                    "description": "`Array<any>` only: splits a string value into array elements (default: `','`).",
+                    "type": "string",
+                    "title": "separator"
                 }
             },
             "required": [
@@ -4626,6 +4633,10 @@
                             "description": "Size check query - matches array length or string length."
                         },
                         {
+                            "$ref": "#/definitions/DcuplQuerySearch",
+                            "description": "Full-text search query (dcupl#543) - matches the items that hold **every word** of `value` in\n`attribute` or in one of `options.attributes`; each word may match in a different attribute.\n\nText is folded the same way on both sides before it is split into words:\n- case is ignored, diacritics are removed (`creme` finds `Crème`), `ß` matches `ss`, and a German\n  umlaut also matches its spelled-out form (`Mueller` and `Muller` find `Müller`);\n- HTML markup is removed and character references decoded, so `strong` does not find\n  `<strong>Sale</strong>`, and `&uuml;` reads as `ü`;\n- words are the runs of letters and digits; anything else separates them (`t-shirt` searches\n  for `t` and `shirt`).\n\nThe attributes may be string properties, number properties (searched in their decimal form),\n`Array<string>` properties and dotted paths through references (`brand.name`); other values hold\nno words. A path with `[*]` is not accepted (a dotted path already reads every referenced item).\nA value without any word (`''`, `'  '`) matches every item.\n\nLists answer it from a token index per attribute set, built on the first search and dropped when\none of its attributes changes, so a search and the facets that rerun it do not read every item.\nResults come in data order; it has no relevance ranking (add a `sort` for another order).\n`options.invert` matches the items that do not hold every word. `options.transform` and\n`options.arrayValueHandling` do not apply: every value is folded, and a word in any array entry\nmatches."
+                        },
+                        {
                             "$ref": "#/definitions/DcuplGlobalQueryOptions%3Cany%3E",
                             "description": "Options for executing queries across the global dcupl instance.\nCombines model specification, query conditions, and data retrieval options."
                         },
@@ -4755,7 +4766,7 @@
                             "title": "transform"
                         },
                         "invert": {
-                            "description": "Invert the query result (NOT operation). Applies to every built-in operator.\nA missing (`undefined`/`null`) value matches neither way, except for `eq`,\n`in`, `typeof` and `isTruthy`, which compare against it. A list of values (an\n`Array<…>` property or a dotted path through a multi-valued reference) is\nchecked per value instead: an empty list, or a `null` in it, simply does not\nmatch, so `invert` does match it (`memberships.user.daysInactive gte 60`\ninverted includes items with no memberships).",
+                            "description": "Invert the query result (NOT operation). Applies to every built-in operator.\nA missing (`undefined`/`null`) value matches neither way, except for `eq`,\n`in`, `typeof` and `isTruthy`, which compare against it, and `search`, whose\ninverse matches every item that does not hold all its words. A list of values (an\n`Array<…>` property or a dotted path through a multi-valued reference) is\nchecked per value instead: an empty list, or a `null` in it, simply does not\nmatch, so `invert` does match it (`memberships.user.daysInactive gte 60`\ninverted includes items with no memberships).",
                             "type": "boolean",
                             "title": "invert"
                         },
@@ -4778,7 +4789,7 @@
                     "title": "operator"
                 },
                 "value": {
-                    "description": "Value to match against.\nNote: For indexed search optimization, use string or { key: string } values.\nOn a `date` attribute: a `Date`, epoch milliseconds or an ISO 8601 string (`\"2023-01-31\"` is\nmidnight UTC, a date-time without a zone designator is read as UTC); any other string throws an\n`InvalidDateValue` error (#514).",
+                    "description": "Value to match against.\nNote: For indexed search optimization, use string or { key: string } values.\nOn a `date` attribute: a `Date`, epoch milliseconds or an ISO 8601 string (`\"2023-01-31\"` is\nmidnight UTC, a date-time without a zone designator is read as UTC); any other string throws an\n`InvalidDateValue` error (#514).\n`{ attribute: '<name>' }` compares with another attribute of the same item, see\n{@link DcuplQueryAttributeReference} (#601).",
                     "title": "value"
                 }
             },
@@ -4832,7 +4843,7 @@
                             "title": "transform"
                         },
                         "invert": {
-                            "description": "Invert the query result (NOT operation). Applies to every built-in operator.\nA missing (`undefined`/`null`) value matches neither way, except for `eq`,\n`in`, `typeof` and `isTruthy`, which compare against it. A list of values (an\n`Array<…>` property or a dotted path through a multi-valued reference) is\nchecked per value instead: an empty list, or a `null` in it, simply does not\nmatch, so `invert` does match it (`memberships.user.daysInactive gte 60`\ninverted includes items with no memberships).",
+                            "description": "Invert the query result (NOT operation). Applies to every built-in operator.\nA missing (`undefined`/`null`) value matches neither way, except for `eq`,\n`in`, `typeof` and `isTruthy`, which compare against it, and `search`, whose\ninverse matches every item that does not hold all its words. A list of values (an\n`Array<…>` property or a dotted path through a multi-valued reference) is\nchecked per value instead: an empty list, or a `null` in it, simply does not\nmatch, so `invert` does match it (`memberships.user.daysInactive gte 60`\ninverted includes items with no memberships).",
                             "type": "boolean",
                             "title": "invert"
                         },
@@ -4963,7 +4974,7 @@
                             "title": "transform"
                         },
                         "invert": {
-                            "description": "Invert the query result (NOT operation). Applies to every built-in operator.\nA missing (`undefined`/`null`) value matches neither way, except for `eq`,\n`in`, `typeof` and `isTruthy`, which compare against it. A list of values (an\n`Array<…>` property or a dotted path through a multi-valued reference) is\nchecked per value instead: an empty list, or a `null` in it, simply does not\nmatch, so `invert` does match it (`memberships.user.daysInactive gte 60`\ninverted includes items with no memberships).",
+                            "description": "Invert the query result (NOT operation). Applies to every built-in operator.\nA missing (`undefined`/`null`) value matches neither way, except for `eq`,\n`in`, `typeof` and `isTruthy`, which compare against it, and `search`, whose\ninverse matches every item that does not hold all its words. A list of values (an\n`Array<…>` property or a dotted path through a multi-valued reference) is\nchecked per value instead: an empty list, or a `null` in it, simply does not\nmatch, so `invert` does match it (`memberships.user.daysInactive gte 60`\ninverted includes items with no memberships).",
                             "type": "boolean",
                             "title": "invert"
                         },
@@ -4991,11 +5002,26 @@
                     "title": "operator"
                 },
                 "value": {
-                    "description": "Numeric value, date, or string representation for comparison. On a `date` attribute: a `Date`,\nepoch milliseconds or an ISO 8601 string (`\"2023-01-31\"` is midnight UTC, a date-time without a\nzone designator is read as UTC); any other string throws an `InvalidDateValue` error (#514).",
+                    "description": "Numeric value, date, or string representation for comparison. On a `date` attribute: a `Date`,\nepoch milliseconds or an ISO 8601 string (`\"2023-01-31\"` is midnight UTC, a date-time without a\nzone designator is read as UTC); any other string throws an `InvalidDateValue` error (#514).\n`{ attribute: '<name>' }` compares with another attribute of the same item, see\n{@link DcuplQueryAttributeReference} (#601).",
                     "anyOf": [
                         {
                             "type": "string",
                             "format": "date-time"
+                        },
+                        {
+                            "description": "A condition value that names another attribute of the same item (#601): each item is compared\nwith its own value of that attribute instead of a written value. Works with `eq`, `gt`, `gte`,\n`lt` and `lte`; `typeof`, `isTruthy` and `size` throw for it, and `find` and `in` read such an\nobject as a written value, as before.\n\n- `attribute` is a plain attribute or a dotted path through references (`customer.deadline`), read\n  like the condition's own `attribute`; a path with `[*]` throws.\n- `gt` / `gte` / `lt` / `lte` compare the two values like a written value (two dates by their\n  instant, numbers, strings lexically), so both attributes should hold the same type. An item\n  missing either value (`undefined` / `null`), or holding a list as the referenced value, matches\n  neither the condition nor its inverse.\n- `eq` compares like `eq` with a written value: references by their key, dates by their instant, two\n  lists as a whole. Two missing values are equal; a missing value is unequal to any value, so the\n  inverse matches it.\n- A list as the condition's own value (an `Array<…>` property, a path through a multi-valued\n  reference) is compared per value under `options.arrayValueHandling`; `options.transform` applies\n  to both values.\n- No index answers it: it reads every item it is given (in an `and` group, the items the conditions\n  before it kept).",
+                            "type": "object",
+                            "properties": {
+                                "attribute": {
+                                    "description": "The attribute of the same item to compare with: a plain attribute or a dotted path.",
+                                    "type": "string",
+                                    "title": "attribute"
+                                }
+                            },
+                            "additionalProperties": false,
+                            "required": [
+                                "attribute"
+                            ]
                         },
                         {
                             "type": [
@@ -5047,7 +5073,7 @@
                             "title": "transform"
                         },
                         "invert": {
-                            "description": "Invert the query result (NOT operation). Applies to every built-in operator.\nA missing (`undefined`/`null`) value matches neither way, except for `eq`,\n`in`, `typeof` and `isTruthy`, which compare against it. A list of values (an\n`Array<…>` property or a dotted path through a multi-valued reference) is\nchecked per value instead: an empty list, or a `null` in it, simply does not\nmatch, so `invert` does match it (`memberships.user.daysInactive gte 60`\ninverted includes items with no memberships).",
+                            "description": "Invert the query result (NOT operation). Applies to every built-in operator.\nA missing (`undefined`/`null`) value matches neither way, except for `eq`,\n`in`, `typeof` and `isTruthy`, which compare against it, and `search`, whose\ninverse matches every item that does not hold all its words. A list of values (an\n`Array<…>` property or a dotted path through a multi-valued reference) is\nchecked per value instead: an empty list, or a `null` in it, simply does not\nmatch, so `invert` does match it (`memberships.user.daysInactive gte 60`\ninverted includes items with no memberships).",
                             "type": "boolean",
                             "title": "invert"
                         },
@@ -5115,7 +5141,7 @@
                             "title": "transform"
                         },
                         "invert": {
-                            "description": "Invert the query result (NOT operation). Applies to every built-in operator.\nA missing (`undefined`/`null`) value matches neither way, except for `eq`,\n`in`, `typeof` and `isTruthy`, which compare against it. A list of values (an\n`Array<…>` property or a dotted path through a multi-valued reference) is\nchecked per value instead: an empty list, or a `null` in it, simply does not\nmatch, so `invert` does match it (`memberships.user.daysInactive gte 60`\ninverted includes items with no memberships).",
+                            "description": "Invert the query result (NOT operation). Applies to every built-in operator.\nA missing (`undefined`/`null`) value matches neither way, except for `eq`,\n`in`, `typeof` and `isTruthy`, which compare against it, and `search`, whose\ninverse matches every item that does not hold all its words. A list of values (an\n`Array<…>` property or a dotted path through a multi-valued reference) is\nchecked per value instead: an empty list, or a `null` in it, simply does not\nmatch, so `invert` does match it (`memberships.user.daysInactive gte 60`\ninverted includes items with no memberships).",
                             "type": "boolean",
                             "title": "invert"
                         },
@@ -5183,7 +5209,7 @@
                             "title": "transform"
                         },
                         "invert": {
-                            "description": "Invert the query result (NOT operation). Applies to every built-in operator.\nA missing (`undefined`/`null`) value matches neither way, except for `eq`,\n`in`, `typeof` and `isTruthy`, which compare against it. A list of values (an\n`Array<…>` property or a dotted path through a multi-valued reference) is\nchecked per value instead: an empty list, or a `null` in it, simply does not\nmatch, so `invert` does match it (`memberships.user.daysInactive gte 60`\ninverted includes items with no memberships).",
+                            "description": "Invert the query result (NOT operation). Applies to every built-in operator.\nA missing (`undefined`/`null`) value matches neither way, except for `eq`,\n`in`, `typeof` and `isTruthy`, which compare against it, and `search`, whose\ninverse matches every item that does not hold all its words. A list of values (an\n`Array<…>` property or a dotted path through a multi-valued reference) is\nchecked per value instead: an empty list, or a `null` in it, simply does not\nmatch, so `invert` does match it (`memberships.user.daysInactive gte 60`\ninverted includes items with no memberships).",
                             "type": "boolean",
                             "title": "invert"
                         },
@@ -5208,6 +5234,69 @@
                 "value": {
                     "description": "Expected length/size of the array or string.",
                     "type": "number",
+                    "title": "value"
+                }
+            },
+            "required": [
+                "attribute",
+                "operator",
+                "value"
+            ]
+        },
+        "DcuplQuerySearch": {
+            "description": "Full-text search query (dcupl#543) - matches the items that hold **every word** of `value` in\n`attribute` or in one of `options.attributes`; each word may match in a different attribute.\n\nText is folded the same way on both sides before it is split into words:\n- case is ignored, diacritics are removed (`creme` finds `Crème`), `ß` matches `ss`, and a German\n  umlaut also matches its spelled-out form (`Mueller` and `Muller` find `Müller`);\n- HTML markup is removed and character references decoded, so `strong` does not find\n  `<strong>Sale</strong>`, and `&uuml;` reads as `ü`;\n- words are the runs of letters and digits; anything else separates them (`t-shirt` searches\n  for `t` and `shirt`).\n\nThe attributes may be string properties, number properties (searched in their decimal form),\n`Array<string>` properties and dotted paths through references (`brand.name`); other values hold\nno words. A path with `[*]` is not accepted (a dotted path already reads every referenced item).\nA value without any word (`''`, `'  '`) matches every item.\n\nLists answer it from a token index per attribute set, built on the first search and dropped when\none of its attributes changes, so a search and the facets that rerun it do not read every item.\nResults come in data order; it has no relevance ranking (add a `sort` for another order).\n`options.invert` matches the items that do not hold every word. `options.transform` and\n`options.arrayValueHandling` do not apply: every value is folded, and a word in any array entry\nmatches.",
+            "title": "DcuplQuerySearch",
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+                "attribute": {
+                    "description": "The attribute/property name to query against.\nCan reference nested properties using dot notation (e.g., 'user.email').",
+                    "type": "string",
+                    "title": "attribute"
+                },
+                "queryKey": {
+                    "description": "Optional identifier for this query condition.\nUseful for tracking or removing specific queries.",
+                    "title": "queryKey"
+                },
+                "__type": {
+                    "description": "Optional discriminator for type narrowing.",
+                    "const": "query",
+                    "type": "string",
+                    "title": "__type"
+                },
+                "options": {
+                    "type": "object",
+                    "properties": {
+                        "attributes": {
+                            "description": "More attributes to search besides `attribute` (plain or dotted paths).",
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "title": "attributes"
+                        },
+                        "match": {
+                            "description": "How a word matches; see {@link DcuplSearchMatchMode}. Default `'prefix'`.",
+                            "enum": [
+                                "prefix",
+                                "substring",
+                                "word"
+                            ],
+                            "type": "string",
+                            "title": "match"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "title": "options"
+                },
+                "operator": {
+                    "type": "string",
+                    "const": "search",
+                    "title": "operator"
+                },
+                "value": {
+                    "description": "The words to search for, as typed: a string.",
+                    "type": "string",
                     "title": "value"
                 }
             },
@@ -5411,6 +5500,10 @@
                 {
                     "$ref": "#/definitions/DcuplQuerySize",
                     "description": "Size check query - matches array length or string length."
+                },
+                {
+                    "$ref": "#/definitions/DcuplQuerySearch",
+                    "description": "Full-text search query (dcupl#543) - matches the items that hold **every word** of `value` in\n`attribute` or in one of `options.attributes`; each word may match in a different attribute.\n\nText is folded the same way on both sides before it is split into words:\n- case is ignored, diacritics are removed (`creme` finds `Crème`), `ß` matches `ss`, and a German\n  umlaut also matches its spelled-out form (`Mueller` and `Muller` find `Müller`);\n- HTML markup is removed and character references decoded, so `strong` does not find\n  `<strong>Sale</strong>`, and `&uuml;` reads as `ü`;\n- words are the runs of letters and digits; anything else separates them (`t-shirt` searches\n  for `t` and `shirt`).\n\nThe attributes may be string properties, number properties (searched in their decimal form),\n`Array<string>` properties and dotted paths through references (`brand.name`); other values hold\nno words. A path with `[*]` is not accepted (a dotted path already reads every referenced item).\nA value without any word (`''`, `'  '`) matches every item.\n\nLists answer it from a token index per attribute set, built on the first search and dropped when\none of its attributes changes, so a search and the facets that rerun it do not read every item.\nResults come in data order; it has no relevance ranking (add a `sort` for another order).\n`options.invert` matches the items that do not hold every word. `options.transform` and\n`options.arrayValueHandling` do not apply: every value is folded, and a word in any array entry\nmatches."
                 }
             ]
         },
