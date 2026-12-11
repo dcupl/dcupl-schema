@@ -31,10 +31,19 @@
                             "$ref": "#/definitions/_WorkflowStepDcuplApi.Step"
                         },
                         {
+                            "$ref": "#/definitions/_WorkflowStepRestApi.Step"
+                        },
+                        {
+                            "$ref": "#/definitions/_WorkflowStepRunWorkflow.Step"
+                        },
+                        {
                             "$ref": "#/definitions/_WorkflowStepAzureFiles.Step"
                         },
                         {
                             "$ref": "#/definitions/_WorkflowStepS3Files.Step"
+                        },
+                        {
+                            "$ref": "#/definitions/_WorkflowStepSharepointFiles.Step"
                         },
                         {
                             "$ref": "#/definitions/_WorkflowStepGitFiles.Step"
@@ -249,10 +258,19 @@
                     "$ref": "#/definitions/_WorkflowStepDcuplApi.Step"
                 },
                 {
+                    "$ref": "#/definitions/_WorkflowStepRestApi.Step"
+                },
+                {
+                    "$ref": "#/definitions/_WorkflowStepRunWorkflow.Step"
+                },
+                {
                     "$ref": "#/definitions/_WorkflowStepAzureFiles.Step"
                 },
                 {
                     "$ref": "#/definitions/_WorkflowStepS3Files.Step"
+                },
+                {
+                    "$ref": "#/definitions/_WorkflowStepSharepointFiles.Step"
                 },
                 {
                     "$ref": "#/definitions/_WorkflowStepGitFiles.Step"
@@ -641,6 +659,268 @@
                 "failed"
             ],
             "type": "string"
+        },
+        "_WorkflowStepRestApi.Step": {
+            "title": "_WorkflowStepRestApi.Step",
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+                "key": {
+                    "type": "string",
+                    "title": "key"
+                },
+                "name": {
+                    "type": "string",
+                    "title": "name"
+                },
+                "description": {
+                    "type": "string",
+                    "title": "description"
+                },
+                "skip": {
+                    "type": "boolean",
+                    "title": "skip"
+                },
+                "type": {
+                    "type": "string",
+                    "const": "rest-api",
+                    "title": "type"
+                },
+                "options": {
+                    "type": "object",
+                    "properties": {
+                        "instance": {
+                            "type": "object",
+                            "properties": {
+                                "key": {
+                                    "description": "Instance key the app runner serves the instance under; templated.",
+                                    "type": "string",
+                                    "title": "key"
+                                },
+                                "baseUrl": {
+                                    "description": "Base URL of the app runner; templated.",
+                                    "type": "string",
+                                    "title": "baseUrl"
+                                },
+                                "uid": {
+                                    "description": "Designer only: the deployed instance's UID.",
+                                    "type": "string",
+                                    "title": "uid"
+                                },
+                                "runnerUid": {
+                                    "description": "Designer only: the runner's UID.",
+                                    "type": "string",
+                                    "title": "runnerUid"
+                                }
+                            },
+                            "additionalProperties": false,
+                            "required": [
+                                "baseUrl",
+                                "key"
+                            ],
+                            "title": "instance"
+                        },
+                        "auth": {
+                            "type": "object",
+                            "properties": {
+                                "apiKey": {
+                                    "description": "ProjectApiKey UID before deploy, the encrypted key after; or a `{{variables.x}}` reference.",
+                                    "type": "string",
+                                    "title": "apiKey"
+                                }
+                            },
+                            "additionalProperties": false,
+                            "required": [
+                                "apiKey"
+                            ],
+                            "title": "auth"
+                        },
+                        "operation": {
+                            "$ref": "#/definitions/_WorkflowStepRestApi.Operation",
+                            "title": "operation"
+                        },
+                        "payload": {
+                            "description": "JSON object string, templated per input item.",
+                            "type": "string",
+                            "title": "payload"
+                        },
+                        "endpoint": {
+                            "description": "Required for the `endpoint` operation.",
+                            "type": "object",
+                            "properties": {
+                                "path": {
+                                    "description": "Path below `endpoints/`; templated.",
+                                    "type": "string",
+                                    "title": "path"
+                                },
+                                "method": {
+                                    "enum": [
+                                        "GET",
+                                        "POST"
+                                    ],
+                                    "type": "string",
+                                    "title": "method"
+                                }
+                            },
+                            "additionalProperties": false,
+                            "required": [
+                                "method",
+                                "path"
+                            ],
+                            "title": "endpoint"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "instance",
+                        "operation"
+                    ],
+                    "title": "options"
+                }
+            },
+            "required": [
+                "key",
+                "options",
+                "type"
+            ]
+        },
+        "_WorkflowStepRestApi.Operation": {
+            "title": "_WorkflowStepRestApi.Operation",
+            "enum": [
+                "aggregate",
+                "endpoint",
+                "facet",
+                "facets",
+                "metadata",
+                "pivot",
+                "query",
+                "suggest"
+            ],
+            "type": "string"
+        },
+        "_WorkflowStepRunWorkflow.Step": {
+            "title": "_WorkflowStepRunWorkflow.Step",
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+                "key": {
+                    "type": "string",
+                    "title": "key"
+                },
+                "name": {
+                    "type": "string",
+                    "title": "name"
+                },
+                "description": {
+                    "type": "string",
+                    "title": "description"
+                },
+                "skip": {
+                    "type": "boolean",
+                    "title": "skip"
+                },
+                "type": {
+                    "type": "string",
+                    "const": "run-workflow",
+                    "title": "type"
+                },
+                "options": {
+                    "type": "object",
+                    "properties": {
+                        "workflow": {
+                            "type": "object",
+                            "properties": {
+                                "key": {
+                                    "description": "Deployed key of the workflow to call.",
+                                    "type": "string",
+                                    "title": "key"
+                                },
+                                "uid": {
+                                    "description": "Designer only: the picked workflow's UID.",
+                                    "type": "string",
+                                    "title": "uid"
+                                }
+                            },
+                            "additionalProperties": false,
+                            "required": [
+                                "key"
+                            ],
+                            "title": "workflow"
+                        },
+                        "trigger": {
+                            "type": "object",
+                            "properties": {
+                                "nodeId": {
+                                    "description": "ID of the called workflow's trigger-request node.",
+                                    "type": "string",
+                                    "title": "nodeId"
+                                },
+                                "path": {
+                                    "description": "Designer only: the trigger's path.",
+                                    "type": "string",
+                                    "title": "path"
+                                }
+                            },
+                            "additionalProperties": false,
+                            "required": [
+                                "nodeId"
+                            ],
+                            "title": "trigger"
+                        },
+                        "mode": {
+                            "description": "Default `wait`.",
+                            "enum": [
+                                "async",
+                                "wait"
+                            ],
+                            "type": "string",
+                            "title": "mode"
+                        },
+                        "method": {
+                            "enum": [
+                                "DELETE",
+                                "GET",
+                                "PATCH",
+                                "POST",
+                                "PUT"
+                            ],
+                            "type": "string",
+                            "title": "method"
+                        },
+                        "body": {
+                            "description": "JSON object string, templated per input item; ignored for GET.",
+                            "type": "string",
+                            "title": "body"
+                        },
+                        "query": {
+                            "description": "JSON object string, templated per input item.",
+                            "type": "string",
+                            "title": "query"
+                        },
+                        "concurrency": {
+                            "description": "Calls running at once (1-20, default 4).",
+                            "type": "number",
+                            "title": "concurrency"
+                        },
+                        "continueOnFailure": {
+                            "description": "Keep starting calls after one failed (default false).",
+                            "type": "boolean",
+                            "title": "continueOnFailure"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "trigger",
+                        "workflow"
+                    ],
+                    "title": "options"
+                }
+            },
+            "required": [
+                "key",
+                "options",
+                "type"
+            ]
         },
         "_WorkflowStepAzureFiles.Step": {
             "title": "_WorkflowStepAzureFiles.Step",
@@ -1101,6 +1381,300 @@
                     ]
                 }
             ]
+        },
+        "_WorkflowStepSharepointFiles.Step": {
+            "title": "_WorkflowStepSharepointFiles.Step",
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+                "key": {
+                    "type": "string",
+                    "title": "key"
+                },
+                "name": {
+                    "type": "string",
+                    "title": "name"
+                },
+                "description": {
+                    "type": "string",
+                    "title": "description"
+                },
+                "skip": {
+                    "type": "boolean",
+                    "title": "skip"
+                },
+                "type": {
+                    "type": "string",
+                    "const": "sharepoint-files",
+                    "title": "type"
+                },
+                "options": {
+                    "type": "object",
+                    "properties": {
+                        "auth": {
+                            "type": "object",
+                            "properties": {
+                                "tenantId": {
+                                    "type": "string",
+                                    "title": "tenantId"
+                                },
+                                "clientId": {
+                                    "type": "string",
+                                    "title": "clientId"
+                                },
+                                "clientSecret": {
+                                    "type": "string",
+                                    "title": "clientSecret"
+                                }
+                            },
+                            "additionalProperties": false,
+                            "required": [
+                                "clientId",
+                                "clientSecret",
+                                "tenantId"
+                            ],
+                            "title": "auth"
+                        },
+                        "siteUrl": {
+                            "type": "string",
+                            "title": "siteUrl"
+                        },
+                        "library": {
+                            "type": "string",
+                            "title": "library"
+                        },
+                        "files": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/_WorkflowStepSharepointFiles.FileEntry"
+                            },
+                            "title": "files"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "auth",
+                        "files"
+                    ],
+                    "title": "options"
+                }
+            },
+            "required": [
+                "key",
+                "options",
+                "type"
+            ]
+        },
+        "_WorkflowStepSharepointFiles.FileEntry": {
+            "title": "_WorkflowStepSharepointFiles.FileEntry",
+            "anyOf": [
+                {
+                    "type": "object",
+                    "properties": {
+                        "action": {
+                            "type": "string",
+                            "const": "read",
+                            "title": "action"
+                        },
+                        "path": {
+                            "description": "Path relative to the library root; exactly one of path or shareUrl.",
+                            "type": "string",
+                            "title": "path"
+                        },
+                        "shareUrl": {
+                            "description": "SharePoint share link to the file; exactly one of path or shareUrl.",
+                            "type": "string",
+                            "title": "shareUrl"
+                        },
+                        "format": {
+                            "enum": [
+                                "auto",
+                                "csv",
+                                "json",
+                                "text",
+                                "xlsx"
+                            ],
+                            "type": "string",
+                            "title": "format"
+                        },
+                        "csv": {
+                            "$ref": "#/definitions/%7Bdelimiter%3F%3Astring%7Cundefined%3Bheader%3F%3Aboolean%7Cundefined%3B%7D",
+                            "title": "csv"
+                        },
+                        "xlsx": {
+                            "$ref": "#/definitions/%7Bsheets%3F%3Astring%5B%5D%7C%22all%22%7C%22first%22%7Cundefined%3Brange%3F%3Astring%7Cundefined%3BheaderRow%3F%3Anumber%7Cundefined%3Bvalues%3F%3A%22text%22%7C%22typed%22%7Cundefined%3Bdates%3F%3A%22iso%22%7C%22serial%22%7Cundefined%3B%7D",
+                            "title": "xlsx"
+                        },
+                        "maxRows": {
+                            "type": "number",
+                            "title": "maxRows"
+                        },
+                        "batchSize": {
+                            "type": "number",
+                            "title": "batchSize"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "action"
+                    ]
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "action": {
+                            "type": "string",
+                            "const": "write",
+                            "title": "action"
+                        },
+                        "path": {
+                            "type": "string",
+                            "title": "path"
+                        },
+                        "content": {
+                            "type": "string",
+                            "title": "content"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "action",
+                        "content",
+                        "path"
+                    ]
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "action": {
+                            "type": "string",
+                            "const": "delete",
+                            "title": "action"
+                        },
+                        "path": {
+                            "type": "string",
+                            "title": "path"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "action",
+                        "path"
+                    ]
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "action": {
+                            "type": "string",
+                            "const": "move",
+                            "title": "action"
+                        },
+                        "from": {
+                            "type": "string",
+                            "title": "from"
+                        },
+                        "to": {
+                            "type": "string",
+                            "title": "to"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "action",
+                        "from",
+                        "to"
+                    ]
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "action": {
+                            "type": "string",
+                            "const": "copy",
+                            "title": "action"
+                        },
+                        "from": {
+                            "type": "string",
+                            "title": "from"
+                        },
+                        "to": {
+                            "type": "string",
+                            "title": "to"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "action",
+                        "from",
+                        "to"
+                    ]
+                }
+            ]
+        },
+        "{delimiter?:string|undefined;header?:boolean|undefined;}": {
+            "title": "{delimiter?:string|undefined;header?:boolean|undefined;}",
+            "type": "object",
+            "properties": {
+                "delimiter": {
+                    "type": "string",
+                    "title": "delimiter"
+                },
+                "header": {
+                    "type": "boolean",
+                    "title": "header"
+                }
+            },
+            "additionalProperties": false
+        },
+        "{sheets?:string[]|\"all\"|\"first\"|undefined;range?:string|undefined;headerRow?:number|undefined;values?:\"text\"|\"typed\"|undefined;dates?:\"iso\"|\"serial\"|undefined;}": {
+            "title": "{sheets?:string[]|\"all\"|\"first\"|undefined;range?:string|undefined;headerRow?:number|undefined;values?:\"text\"|\"typed\"|undefined;dates?:\"iso\"|\"serial\"|undefined;}",
+            "type": "object",
+            "properties": {
+                "sheets": {
+                    "anyOf": [
+                        {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "enum": [
+                                "all",
+                                "first"
+                            ],
+                            "type": "string"
+                        }
+                    ],
+                    "title": "sheets"
+                },
+                "range": {
+                    "type": "string",
+                    "title": "range"
+                },
+                "headerRow": {
+                    "type": "number",
+                    "title": "headerRow"
+                },
+                "values": {
+                    "enum": [
+                        "text",
+                        "typed"
+                    ],
+                    "type": "string",
+                    "title": "values"
+                },
+                "dates": {
+                    "enum": [
+                        "iso",
+                        "serial"
+                    ],
+                    "type": "string",
+                    "title": "dates"
+                }
+            },
+            "additionalProperties": false
         },
         "_WorkflowStepGitFiles.Step": {
             "title": "_WorkflowStepGitFiles.Step",
@@ -6123,7 +6697,7 @@
                         },
                         {
                             "$ref": "#/definitions/DcuplQuerySearch",
-                            "description": "Full-text search query (dcupl#543) - matches the items that hold **every word** of `value` in\n`attribute` or in one of `options.attributes`; each word may match in a different attribute.\n\nText is folded the same way on both sides before it is split into words:\n- case is ignored, diacritics are removed (`creme` finds `Crème`), `ß` matches `ss`, and a German\n  umlaut also matches its spelled-out form (`Mueller` and `Muller` find `Müller`);\n- HTML markup is removed and character references decoded, so `strong` does not find\n  `<strong>Sale</strong>`, and `&uuml;` reads as `ü`;\n- words are the runs of letters and digits; anything else separates them (`t-shirt` searches\n  for `t` and `shirt`).\n\nThe attributes may be string properties, number properties (searched in their decimal form),\n`Array<string>` properties and dotted paths through references (`brand.name`); other values hold\nno words. A path with `[*]` is not accepted (a dotted path already reads every referenced item).\nA value without any word (`''`, `'  '`) matches every item.\n\nLists answer it from a token index per attribute set, built on the first search and dropped when\none of its attributes changes, so a search and the facets that rerun it do not read every item.\nResults come in data order; it has no relevance ranking (add a `sort` for another order).\n`options.invert` matches the items that do not hold every word. `options.transform` and\n`options.arrayValueHandling` do not apply: every value is folded, and a word in any array entry\nmatches."
+                            "description": "Full-text search query (dcupl#543) - matches the items that hold **every word** of `value` in\n`attribute` or in one of `options.attributes`; each word may match in a different attribute.\n\nText is folded the same way on both sides before it is split into words:\n- case is ignored, diacritics are removed (`creme` finds `Crème`), `ß` matches `ss`, and a German\n  umlaut also matches its spelled-out form (`Mueller` and `Muller` find `Müller`);\n- HTML markup is removed and character references decoded, so `strong` does not find\n  `<strong>Sale</strong>`, and `&uuml;` reads as `ü`;\n- words are the runs of letters and digits; anything else separates them (`t-shirt` searches\n  for `t` and `shirt`).\n\nThe attributes may be string properties, number properties (searched in their decimal form),\n`Array<string>` properties and dotted paths through references (`brand.name`); other values hold\nno words. A path with `[*]` is not accepted (a dotted path already reads every referenced item).\nA value without any word (`''`, `'  '`) matches every item.\n\nLists answer it from a token index per attribute set, built on the first search and dropped when\none of its attributes changes, so a search and the facets that rerun it do not read every item.\nA search on its own returns items in data order; it has no relevance ranking. Add a `sort` for\nanother order; when the search shares an `and` group with an indexed `eq` / `in`, the group may\nstart from that condition, so end the `sort` on a unique attribute such as `key` for a stable\norder (see {@link DcuplQueryType}).\n`options.invert` matches the items that do not hold every word. `options.transform` and\n`options.arrayValueHandling` do not apply: every value is folded, and a word in any array entry\nmatches."
                         },
                         {
                             "$ref": "#/definitions/DcuplGlobalQueryOptions%3Cany%3E",
@@ -6733,7 +7307,7 @@
             ]
         },
         "DcuplQuerySearch": {
-            "description": "Full-text search query (dcupl#543) - matches the items that hold **every word** of `value` in\n`attribute` or in one of `options.attributes`; each word may match in a different attribute.\n\nText is folded the same way on both sides before it is split into words:\n- case is ignored, diacritics are removed (`creme` finds `Crème`), `ß` matches `ss`, and a German\n  umlaut also matches its spelled-out form (`Mueller` and `Muller` find `Müller`);\n- HTML markup is removed and character references decoded, so `strong` does not find\n  `<strong>Sale</strong>`, and `&uuml;` reads as `ü`;\n- words are the runs of letters and digits; anything else separates them (`t-shirt` searches\n  for `t` and `shirt`).\n\nThe attributes may be string properties, number properties (searched in their decimal form),\n`Array<string>` properties and dotted paths through references (`brand.name`); other values hold\nno words. A path with `[*]` is not accepted (a dotted path already reads every referenced item).\nA value without any word (`''`, `'  '`) matches every item.\n\nLists answer it from a token index per attribute set, built on the first search and dropped when\none of its attributes changes, so a search and the facets that rerun it do not read every item.\nResults come in data order; it has no relevance ranking (add a `sort` for another order).\n`options.invert` matches the items that do not hold every word. `options.transform` and\n`options.arrayValueHandling` do not apply: every value is folded, and a word in any array entry\nmatches.",
+            "description": "Full-text search query (dcupl#543) - matches the items that hold **every word** of `value` in\n`attribute` or in one of `options.attributes`; each word may match in a different attribute.\n\nText is folded the same way on both sides before it is split into words:\n- case is ignored, diacritics are removed (`creme` finds `Crème`), `ß` matches `ss`, and a German\n  umlaut also matches its spelled-out form (`Mueller` and `Muller` find `Müller`);\n- HTML markup is removed and character references decoded, so `strong` does not find\n  `<strong>Sale</strong>`, and `&uuml;` reads as `ü`;\n- words are the runs of letters and digits; anything else separates them (`t-shirt` searches\n  for `t` and `shirt`).\n\nThe attributes may be string properties, number properties (searched in their decimal form),\n`Array<string>` properties and dotted paths through references (`brand.name`); other values hold\nno words. A path with `[*]` is not accepted (a dotted path already reads every referenced item).\nA value without any word (`''`, `'  '`) matches every item.\n\nLists answer it from a token index per attribute set, built on the first search and dropped when\none of its attributes changes, so a search and the facets that rerun it do not read every item.\nA search on its own returns items in data order; it has no relevance ranking. Add a `sort` for\nanother order; when the search shares an `and` group with an indexed `eq` / `in`, the group may\nstart from that condition, so end the `sort` on a unique attribute such as `key` for a stable\norder (see {@link DcuplQueryType}).\n`options.invert` matches the items that do not hold every word. `options.transform` and\n`options.arrayValueHandling` do not apply: every value is folded, and a word in any array entry\nmatches.",
             "title": "DcuplQuerySearch",
             "additionalProperties": false,
             "type": "object",
@@ -6840,7 +7414,7 @@
                     "title": "projection"
                 },
                 "sort": {
-                    "description": "Define sorting order for results: one `order` entry per attribute.",
+                    "description": "Define sorting order for results: one `order` entry per attribute. Without it, items come in\nthe order the query yields them, which follows the condition an `and` group starts from (see\n`DcuplQueryType`). The sort is stable: items that tie on every sort attribute keep that order,\nso end the sort on a unique attribute such as `key` whenever the order matters.",
                     "type": "object",
                     "properties": {
                         "attributes": {
@@ -6992,7 +7566,7 @@
                 },
                 {
                     "$ref": "#/definitions/DcuplQuerySearch",
-                    "description": "Full-text search query (dcupl#543) - matches the items that hold **every word** of `value` in\n`attribute` or in one of `options.attributes`; each word may match in a different attribute.\n\nText is folded the same way on both sides before it is split into words:\n- case is ignored, diacritics are removed (`creme` finds `Crème`), `ß` matches `ss`, and a German\n  umlaut also matches its spelled-out form (`Mueller` and `Muller` find `Müller`);\n- HTML markup is removed and character references decoded, so `strong` does not find\n  `<strong>Sale</strong>`, and `&uuml;` reads as `ü`;\n- words are the runs of letters and digits; anything else separates them (`t-shirt` searches\n  for `t` and `shirt`).\n\nThe attributes may be string properties, number properties (searched in their decimal form),\n`Array<string>` properties and dotted paths through references (`brand.name`); other values hold\nno words. A path with `[*]` is not accepted (a dotted path already reads every referenced item).\nA value without any word (`''`, `'  '`) matches every item.\n\nLists answer it from a token index per attribute set, built on the first search and dropped when\none of its attributes changes, so a search and the facets that rerun it do not read every item.\nResults come in data order; it has no relevance ranking (add a `sort` for another order).\n`options.invert` matches the items that do not hold every word. `options.transform` and\n`options.arrayValueHandling` do not apply: every value is folded, and a word in any array entry\nmatches."
+                    "description": "Full-text search query (dcupl#543) - matches the items that hold **every word** of `value` in\n`attribute` or in one of `options.attributes`; each word may match in a different attribute.\n\nText is folded the same way on both sides before it is split into words:\n- case is ignored, diacritics are removed (`creme` finds `Crème`), `ß` matches `ss`, and a German\n  umlaut also matches its spelled-out form (`Mueller` and `Muller` find `Müller`);\n- HTML markup is removed and character references decoded, so `strong` does not find\n  `<strong>Sale</strong>`, and `&uuml;` reads as `ü`;\n- words are the runs of letters and digits; anything else separates them (`t-shirt` searches\n  for `t` and `shirt`).\n\nThe attributes may be string properties, number properties (searched in their decimal form),\n`Array<string>` properties and dotted paths through references (`brand.name`); other values hold\nno words. A path with `[*]` is not accepted (a dotted path already reads every referenced item).\nA value without any word (`''`, `'  '`) matches every item.\n\nLists answer it from a token index per attribute set, built on the first search and dropped when\none of its attributes changes, so a search and the facets that rerun it do not read every item.\nA search on its own returns items in data order; it has no relevance ranking. Add a `sort` for\nanother order; when the search shares an `and` group with an indexed `eq` / `in`, the group may\nstart from that condition, so end the `sort` on a unique attribute such as `key` for a stable\norder (see {@link DcuplQueryType}).\n`options.invert` matches the items that do not hold every word. `options.transform` and\n`options.arrayValueHandling` do not apply: every value is folded, and a word in any array entry\nmatches."
                 }
             ]
         },
